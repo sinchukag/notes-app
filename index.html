@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notes App</title>
+    <style>
+        body { font-family: Arial; max-width: 500px; margin: 50px auto; }
+        input { width: 70%; padding: 8px; }
+        button { padding: 8px 16px; }
+        li { margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>My Notes</h1>
+    <input type="text" id="noteInput" placeholder="Write a note...">
+    <button onclick="addNote()">Save</button>
+    <ul id="notesList"></ul>
+
+    <script>
+        const API = "http://127.0.0.1:5000";
+
+        async function loadNotes() {
+            const res = await fetch(`${API}/notes`);
+            const notes = await res.json();
+            const list = document.getElementById("notesList");
+            list.innerHTML = "";
+            notes.forEach(note => {
+                const li = document.createElement("li");
+                li.textContent = note.text;
+                list.appendChild(li);
+            });
+        }
+
+        async function addNote() {
+            const input = document.getElementById("noteInput");
+            const text = input.value;
+            if (!text) return;
+            await fetch(`${API}/notes`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ text })
+            });
+            input.value = "";
+            loadNotes();
+        }
+
+        loadNotes();
+    </script>
+</body>
+</html>
